@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เว็บบอร์ดพูดคุย</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <button popovertarget="profilePopup" id="profile">โปรไฟล์ของฉัน</button>
+    </header><br>
+
+    <!-- ป็อปอัพโปรไฟล์ -->
+    <dialog id="profilePopup" popover>
+        <div class="profile-header">
+            <img id="displayAvatar" src="https://placehold.co/100x100" alt="รูปโปรไฟล์"><br>
+            <h2 id="displayUsername">USERNAME</h2>
+            <p id="displayBio">LITTLE MOI</p>
+        </div>
+        <div class="bp-btn">
+            <a href="edit-profile.html"><button type="button" id="e">EDIT</button></a><br>
+            <a href="map.html"><button type="button" id="m">MAP</button></a><br>
+            <a href="s.html"><button type="button" id="small">SMALL LEARNING</button></a><br>
+            <a href="setting.html"><button type="button" id="set">SETTING</button></a><br><br>
+        </div>
+        
+        <button type="button" popovertarget="profilePopup" popovertargetaction="hide" id="close_pro">ปิดหน้าต่าง</button>
+    </dialog>
+
+    <div class="home_search">
+        <input type="text" id="se" placeholder="ค้นหากระทู้...">
+        <button type="button" id="search">SEARCH</button>
+        <button type="button" id="AI">AI</button>
+    </div><br>
+
+    <main>
+        <hr>
+        <section id="timelineFeed">
+            <article class="tweet-card">
+                <header class="tweet-header">
+                    <img src="" alt="รูปโปรไฟล์" class="tweet-avatar">
+                    <strong class="tweet-name"></strong>
+                    <span class="tweet-username"></span> • 
+                    <time class="tweet-time"></time>
+                </header>
+
+                <div class="tweet-body">
+                    <p class="tweet-text"></p>
+                    <p class="tweet-location"></p>
+                </div>
+
+                <footer class="tweet-actions">
+                    <button type="button" class="reply-btn">reply <span class="reply-count">0</span></button>
+                    <button type="button" class="retweet-btn">repost <span class="retweet-count">0</span></button>
+                    <button type="button" class="like-btn">like <span class="like-count">0</span></button>
+                    <button type="button" class="share-btn">share</button>
+                </footer>
+
+                <!-- พื้นที่สำหรับพิมพ์และแสดงคอมเมนต์ -->
+                <div class="comment-section">
+                    <form class="comment-form">
+                        <input type="text" class="comment-input" placeholder="พิมพ์ความคิดเห็น..." required>
+                        <button type="submit" class="send-comment-btn">ส่ง</button>
+                    </form>
+                    <div class="comments-list"></div>
+                </div>
+
+                <hr>
+            </article>
+        </section>
+    </main>
+
+    <br>
+    <a href="addco.html"><button type="button" id="new">ADD NEW COLUMN</button></a>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>ตั้งค่าอีเมล (EMAIL)</title>
+</head>
+<body>
+    <header>
+        <!-- ปุ่มย้อนกลับไปหน้าตั้งค่าหลัก -->
+        <a href="setting.html"><button type="button">← BACK</button></a>
+        <h1>ตั้งค่าอีเมล (EMAIL)</h1>
+    </header>
+
+    <main>
+        <!-- ส่วนที่ 1: แสดงอีเมลปัจจุบัน -->
+        <section>
+            <h2>อีเมลปัจจุบันของคุณ</h2>
+            <p>อีเมลที่ผูกกับบัญชี: <strong id="currentEmail">user@example.com</strong> <span>(ยืนยันแล้ว)</span></p>
+        </section>
+
+        <hr>
+
+        <!-- ส่วนที่ 2: ฟอร์มเปลี่ยนอีเมลใหม่ -->
+        <section>
+            <h2>เปลี่ยนอีเมลใหม่</h2>
+            <form id="changeEmailForm" action="setting.html">
+                <label for="newEmail">อีเมลใหม่:</label><br>
+                <input type="email" id="newEmail" name="newEmail" placeholder="name@example.com" required><br><br>
+
+                <label for="confirmPassword">ยืนยันรหัสผ่านปัจจุบัน (เพื่อความปลอดภัย):</label><br>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="กรอกรหัสผ่านของคุณ" required><br><br>
+
+                <button type="submit" id="saveEmailBtn">บันทึกอีเมลใหม่</button>
+            </form>
+        </section>
+
+        <hr>
+
+        <!-- ส่วนที่ 3: ตั้งค่าการรับข่าวสารทางอีเมล -->
+        <section>
+            <h2>การรับข้อมูลทางอีเมล</h2>
+            <form id="emailPrefForm" action="setting.html">
+                <input type="checkbox" id="email_security" name="email_security" checked disabled>
+                <label for="email_security">แจ้งเตือนความปลอดภัยและการเข้าสู่ระบบ (จำเป็น)</label><br><br>
+
+                <input type="checkbox" id="email_activity" name="email_activity" checked>
+                <label for="email_activity">สรุปการตอบกลับกระทู้และความคิดเห็นใหม่</label><br><br>
+
+                <input type="checkbox" id="email_news" name="email_news">
+                <label for="email_news">ข่าวสารและอัปเดตบทเรียนจาก Small Learning</label><br><br>
+
+                <button type="submit" id="savePrefBtn">บันทึกการตั้งค่าอีเมล</button>
+            </form>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

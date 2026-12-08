@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>ประวัติการรับชม (HISTORY)</title>
+</head>
+<body>
+    <header>
+        <!-- ปุ่มย้อนกลับไปหน้าตั้งค่า -->
+        <a href="setting.html"><button type="button">← BACK</button></a>
+        <h1>ประวัติการรับชม (HISTORY)</h1>
+    </header>
+
+    <main>
+        <!-- ส่วนตัวกรองและปุ่มล้างประวัติ -->
+        <div class="history-controls">
+            <label for="filterCategory">หมวดหมู่:</label>
+            <select id="filterCategory" name="filterCategory">
+                <option value="all">ทั้งหมด</option>
+                <option value="threads">กระทู้พูดคุย</option>
+                <option value="learning">Small Learning</option>
+                <option value="maps">สถานที่ / ปักหมุด</option>
+            </select>
+
+            <button type="button" id="clearAllHistoryBtn">🗑️ ล้างประวัติทั้งหมด</button>
+        </div>
+
+        <hr>
+
+        <!-- กล่องรายการประวัติการรับชม (เตรียม id ไว้ให้ JS มาเติมข้อมูลในอนาคต) -->
+        <section id="historyList">
+            
+            <!-- ตัวอย่างรายการที่ 1 (จัดกลุ่มตามวัน) -->
+            <h2>วันนี้</h2>
+            <article class="history-item">
+                <h3><a href="board.html">ตัวอย่างหัวข้อกระทู้ที่เคยเปิดอ่าน</a></h3>
+                <p>หมวดหมู่: กระทู้พูดคุย • ดูเมื่อ: 12:30 น.</p>
+                <button type="button">ลบรายการนี้</button>
+            </article>
+
+            <article class="history-item">
+                <h3><a href="s.html">บทเรียน: พื้นฐานการเขียน HTML เบื้องต้น</a></h3>
+                <p>หมวดหมู่: Small Learning • ดูเมื่อ: 10:15 น.</p>
+                <button type="button">ลบรายการนี้</button>
+            </article>
+
+            <hr>
+
+            <!-- ตัวอย่างรายการที่ 2 (วันก่อนหน้า) -->
+            <h2>เมื่อวาน</h2>
+            <article class="history-item">
+                <h3><a href="map.html">พิกัด: ร้านกาแฟแนะนำย่านนนทบุรี</a></h3>
+                <p>หมวดหมู่: แผนที่ • ดูเมื่อ: 18:45 น.</p>
+                <button type="button">ลบรายการนี้</button>
+            </article>
+
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
