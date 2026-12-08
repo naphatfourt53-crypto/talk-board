@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>ปรับแต่งโปรไฟล์</title>
+</head>
+<body>
+    <main>
+        <h1>EDIT PROFILE</h1>
+
+        <!-- พอกด SAVE EDITION จะเด้งกลับไปหน้า board.html -->
+        <form id="profileForm" action="home.html">
+            <div>
+                <img src="https://placehold.co" alt="รูปโปรไฟล์" id="previewImg"><br>
+                <label for="avatarInput">CHANGE PROFILE</label>
+                <input type="file" id="avatarInput" name="avatarInput" accept="image/*" hidden>
+            </div><br>
+
+            <div>
+                <label for="fullname">ชื่อ - นามสกุล</label><br>
+                <input type="text" id="fullname" name="fullname" placeholder="กรอกชื่อ-นามสกุล" required>
+            </div><br>
+
+            <div>
+                <label for="username">ชื่อผู้ใช้ (Username)</label><br>
+                <input type="text" id="username" name="username" placeholder="กรอกชื่อผู้ใช้" required>
+            </div><br>
+
+            <div>
+                <label for="bio">คำแนะนำตัว</label><br>
+                <textarea id="bio" name="bio" rows="3" placeholder="เขียนคำแนะนำตัวสั้นๆ..."></textarea>
+            </div><br>
+
+            <div>
+                <label for="email">อีเมล</label><br>
+                <input type="email" id="email" name="email" placeholder="name@example.com" required>
+            </div><br>
+
+            <div>
+                <!-- ปุ่ม CANCLE กดแล้วกลับไปหน้าเว็บบอร์ดโดยไม่บันทึก -->
+                <a href="home.html"><button type="button">CANCLE</button></a>
+                <button type="submit">SAVE EDITION</button>
+            </div>
+        </form>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

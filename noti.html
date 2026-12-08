@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>ตั้งค่าการแจ้งเตือน (NOTIFICATION)</title>
+</head>
+<body>
+    <header>
+        <!-- ปุ่มย้อนกลับไปหน้าตั้งค่าหลัก -->
+        <a href="setting.html"><button type="button">← BACK</button></a>
+        <h1>ตั้งค่าการแจ้งเตือน (NOTIFICATION)</h1>
+    </header>
+
+    <main>
+        <form id="notiSettingsForm" action="setting.html">
+            
+            <!-- กลุ่มที่ 1: สวิตช์หลัก -->
+            <fieldset>
+                <legend>การตั้งค่าหลัก</legend>
+                <input type="checkbox" id="noti_all" name="noti_all" checked>
+                <label for="noti_all"><strong>เปิดรับการแจ้งเตือนทั้งหมด</strong></label>
+            </fieldset><br>
+
+            <!-- กลุ่มที่ 2: การแจ้งเตือนข้อความและเว็บบอร์ด -->
+            <fieldset>
+                <legend>ข้อความและกิจกรรมในกระทู้</legend>
+                
+                <input type="checkbox" id="noti_msg" name="noti_msg" checked>
+                <label for="noti_msg">ข้อความแชท / ข้อความส่วนตัวใหม่</label><br><br>
+
+                <input type="checkbox" id="noti_comment" name="noti_comment" checked>
+                <label for="noti_comment">มีคนแสดงความคิดเห็นในกระทู้ของฉัน</label><br><br>
+
+                <input type="checkbox" id="noti_like" name="noti_like" checked>
+                <label for="noti_like">มีคนกดถูกใจ (Like) หรือรีโพสต์กระทู้ของฉัน</label>
+            </fieldset><br>
+
+            <!-- กลุ่มที่ 3: ช่องทางและเสียงแจ้งเตือน -->
+            <fieldset>
+                <legend>รูปแบบการแจ้งเตือน</legend>
+
+                <input type="checkbox" id="noti_sound" name="noti_sound" checked>
+                <label for="noti_sound">เปิดเสียงแจ้งเตือน</label><br><br>
+
+                <input type="checkbox" id="noti_email" name="noti_email">
+                <label for="noti_email">ส่งการแจ้งเตือนเข้าอีเมลด้วย</label>
+            </fieldset><br>
+
+            <!-- ปุ่มบันทึกการตั้งค่า -->
+            <button type="submit" id="saveNotiBtn">บันทึกการตั้งค่า</button>
+        </form>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>ตั้งค่าภาษา (LANGUAGE)</title>
+</head>
+<body>
+    <header>
+        <!-- ปุ่มย้อนกลับไปหน้าตั้งค่าหลัก -->
+        <a href="setting.html"><button type="button">← BACK</button></a>
+        <h1>ตั้งค่าภาษา (LANGUAGE)</h1>
+    </header>
+
+    <main>
+        <form id="languageForm" action="setting.html">
+            
+            <!-- ส่วนที่ 1: เลือกภาษาหลักของระบบ (เลือกได้แค่อย่างเดียว) -->
+            <fieldset>
+                <legend>ภาษาที่แสดงบนเว็บไซต์ (App Language)</legend>
+                
+                <input type="radio" id="lang_th" name="app_language" value="th" checked>
+                <label for="lang_th">🇹🇭 ภาษาไทย (Thai)</label><br><br>
+
+                <input type="radio" id="lang_en" name="app_language" value="en">
+                <label for="lang_en">🇺🇸 ภาษาอังกฤษ (English)</label><br><br>
+
+                <input type="radio" id="lang_jp" name="app_language" value="jp">
+                <label for="lang_jp">🇯🇵 ภาษาญี่ปุ่น (日本語)</label>
+            </fieldset><br>
+            <fieldset>
+                <legend>การตั้งค่าการแปลภาษา</legend>
+
+                <input type="checkbox" id="auto_translate" name="auto_translate">
+                <label for="auto_translate">แสดงปุ่มแปลภาษาอัตโนมัติในกระทู้ที่เป็นภาษาต่างประเทศ</label>
+            </fieldset><br>
+
+            <!-- ปุ่มบันทึกการตั้งค่า -->
+            <button type="submit" id="saveLangBtn">บันทึกภาษา</button>
+        </form>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
