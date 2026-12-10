@@ -108,7 +108,19 @@ var DICT_EN = {
 var REV_EN = {};
 Object.keys(DICT_EN).forEach(function (k) { REV_EN[DICT_EN[k]] = k; });
 
+var ROLES = ['เกษตรกร', 'สหกรณ์', 'หน่วยงาน', 'ประชาชนทั่วไป'];
+var DEFAULT_ROLE = 'ประชาชนทั่วไป';
+var SEED_ROLES = { demo_chiangmai: 'เกษตรกร', demo_khonkaen: 'สหกรณ์', demo_rayong: 'หน่วยงาน', demo_korat: 'ประชาชนทั่วไป' };
+var SEVERITY = [
+  { v: 'none', t: 'เทา (ไม่มีข้อมูล)', c: '#9E9E9E' },
+  { v: 'green', t: 'เขียว (อยู่ในเกณฑ์ที่ดี)', c: '#2E7D32' },
+  { v: 'yellow', t: 'เหลือง (เริ่มมีปัญหา)', c: '#F9A825' },
+  { v: 'orange', t: 'ส้ม (เฝ้าระวัง)', c: '#EF6C00' },
+  { v: 'red', t: 'แดง (ควรลงพื้นที่แก้ไข)', c: '#C62828' },
+  { v: 'purple', t: 'ม่วง (วิกฤต)', c: '#6A1B9A' }
+];
 var currentQuery = '';
+var currentRole = 'ทั้งหมด';
 var cardTemplate = null;
 var seenSnapshot = null;
 
@@ -161,6 +173,18 @@ function requireSession() {
   var me = getSession();
   if (!me) location.replace('index.html');
   return me;
+}
+
+// ผู้ดูที่ใช้งานอยู่: สมาชิก หรือ guest (ผู้เยี่ยมชม)
+function viewer() {
+  return load(KEYS.session, '') === 'guest' ? 'guest' : getSession();
+}
+
+function roleOf(name) {
+  if (name === 'guest') return 'ผู้เยี่ยมชม';
+  var u = getUsers()[name];
+  if (u && ROLES.indexOf(u.role) !== -1) return u.role;
+  return SEED_ROLES[name] || DEFAULT_ROLE;
 }
 
 function asArr(v) { return Array.isArray(v) ? v : []; }
@@ -367,6 +391,27 @@ function initIndex() {
   $('login').closest('form').addEventListener('submit', function (e) { e.preventDefault(); onLogin(); });
   $('save').closest('form').addEventListener('submit', function (e) { e.preventDefault(); onSignup(); });
 
+  // ปุ่มเข้าชมแบบ guest
+  var guest = el('button', 'VISIT AS GUEST (ผู้เยี่ยมชม)');
+  guest.type = 'button';
+  guest.addEventListener('click', function () {
+    if (save(KEYS.session, 'guest')) location.href = 'home.html';
+  });
+  document.querySelector('header').after(guest);
+
+  // ตัวเลือกบทบาทในหน้าสมัคร
+  var roleLabel = el('label', 'บทบาทของคุณ');
+  var roleSel = el('select');
+  roleSel.id = 'role_select';
+  ROLES.forEach(function (r) {
+    var o = el('option', r);
+    o.value = r;
+    roleSel.appendChild(o);
+  });
+  roleSel.value = DEFAULT_ROLE;
+  roleLabel.appendChild(roleSel);
+  $('save').before(roleLabel);
+
   Array.prototype.forEach.call(document.querySelectorAll('.btn-google'), function (b) {
     var label = b.querySelector('span');
     if (label) label.textContent = label.textContent + ' (จำลอง/สาธิต)';
@@ -413,7 +458,9 @@ async function onSignup() {
   });
   if (dup) return setMsg(msg, 'อีเมลนี้ถูกใช้แล้ว');
 
-  users[username] = { name: name, email: email, passHash: await hashPass(pw), bio: '', avatar: '' };
+  var role = $('role_select') ? $('role_select').value : DEFAULT_ROLE;
+  if (ROLES.indexOf(role) === -1) role = DEFAULT_ROLE;
+  users[username] = { name: name, email: email, passHash: await hashPass(pw), bio: '', avatar: '', role: role };
   if (!save(KEYS.users, users)) return;
 
   save(KEYS.remembered, email);
@@ -445,8 +492,9 @@ async function onDemoGoogle() {
 
 // ===== หน้า home: ฟีดโพสต์ =====
 function initHome() {
-  var me = requireSession();
-  if (!me) return;
+  var me = viewer();
+  if (!me) { location.replace('index.html'); return; }
+  $('se').closest('.home_search').after(buildRoleBar());
 
   var feed = $('timelineFeed');
   var sample = feed.querySelector('.tweet-card');
@@ -470,7 +518,7 @@ function initHome() {
   // ซิงค์ข้ามแท็บในเครื่องเดียวกัน
   window.addEventListener('storage', function (e) {
     if (e.key === KEYS.posts) renderFeed();
-    if (e.key === KEYS.session && !getSession()) location.replace('index.html');
+    if (e.key === KEYS.session && !viewer()) location.replace('index.html');
   });
 
   checkNotifications(getPosts(), me);
@@ -478,12 +526,46 @@ function initHome() {
 }
 
 function fillProfile() {
-  var me = getSession();
+  var me = viewer();
   if (!me) return;
-  var u = getUsers()[me] || {};
-  $('displayAvatar').src = avatarOf(me);
-  $('displayUsername').textContent = me;
-  $('displayBio').textContent = u.bio || 'ยังไม่มีคำแนะนำตัว';
+  var isGuest = me === 'guest';
+  var u = isGuest ? {} : (getUsers()[me] || {});
+  $('displayAvatar').src = isGuest ? DEFAULT_AVATAR : avatarOf(me);
+  $('displayUsername').textContent = isGuest ? 'guest' : me;
+  $('displayBio').textContent = isGuest ? 'ผู้เยี่ยมชม (สมัครสมาชิกเพื่อโพสต์และยืนยันได้)' : (u.bio || 'ยังไม่มีคำแนะนำตัว');
+
+  // แถบบทบาทใต้ชื่อในโปรไฟล์
+  var chip = $('roleChip');
+  if (!chip) {
+    chip = el('p');
+    chip.id = 'roleChip';
+    $('displayUsername').after(chip);
+  }
+  chip.textContent = 'บทบาท: ' + roleOf(me);
+}
+
+// แถบคัดกรองตามบทบาท (ใต้ช่องค้นหา)
+function buildRoleBar() {
+  var bar = el('div');
+  bar.className = 'role-filter';
+  bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;';
+  ['ทั้งหมด'].concat(ROLES).forEach(function (r) {
+    var b = el('button', r);
+    b.type = 'button';
+    b.dataset.role = r;
+    styleChip(b, r === currentRole);
+    b.addEventListener('click', function () {
+      currentRole = r;
+      bar.querySelectorAll('button').forEach(function (x) { styleChip(x, x.dataset.role === r); });
+      renderFeed();
+    });
+    bar.appendChild(b);
+  });
+  return bar;
+}
+
+function styleChip(b, on) {
+  b.style.cssText = on ? 'background:#C95218;color:#fff;' : '';
 }
 
 function doSearch() {
@@ -514,7 +596,7 @@ function checkNotifications(posts, me) {
 function renderFeed() {
   var feed = $('timelineFeed');
   if (!cardTemplate) return;
-  var me = getSession();
+  var me = viewer();
   var users = getUsers();
   var q = currentQuery.toLowerCase();
 
@@ -529,6 +611,7 @@ function renderFeed() {
   checkNotifications(all, me);
 
   var list = all.filter(function (p) { return p.reports.length < REPORT_HIDE_MIN; });
+  if (currentRole !== 'ทั้งหมด') list = list.filter(function (p) { return roleOf(p.author) === currentRole; });
   if (q) {
     list = list.filter(function (p) {
       var hay = [p.text, p.location, p.author, nameOf(p.author, users)].join(' ').toLowerCase();
@@ -559,6 +642,7 @@ function buildCard(p, me, users) {
   fillText(node.querySelector('.tweet-name'), nameOf(p.author, users), currentQuery);
   node.querySelector('.tweet-username').textContent = '@' + p.author;
 
+  node.querySelector('.tweet-time').before(el('span', roleOf(p.author) + ' '));
   var time = node.querySelector('.tweet-time');
   time.dateTime = new Date(p.ts).toISOString();
   time.textContent = new Date(p.ts).toLocaleString('th-TH');
@@ -612,8 +696,12 @@ function buildCard(p, me, users) {
 function onFeedClick(e) {
   var btn = e.target.closest('button');
   var card = btn && btn.closest('.tweet-card');
-  var me = getSession();
+  var me = viewer();
   if (!btn || !card || !me) return;
+  if (me === 'guest' && !/reply-btn|share-btn/.test(btn.className)) {
+    toast('โหมดผู้เยี่ยมชม: สมัครสมาชิกก่อนจึงจะกดได้');
+    return;
+  }
 
   var id = card.dataset.postId;
   if (btn.classList.contains('reply-btn')) {
@@ -637,8 +725,9 @@ function onCommentSubmit(e) {
   if (!e.target.matches('.comment-form')) return;
   e.preventDefault();
   var card = e.target.closest('.tweet-card');
-  var me = getSession();
+  var me = viewer();
   if (!card || !me) return;
+  if (me === 'guest') { toast('โหมดผู้เยี่ยมชม: สมัครสมาชิกก่อนจึงจะคอมเมนต์ได้'); return; }
   var input = card.querySelector('.comment-input');
   var text = input.value.trim();
   if (!text) return;
@@ -803,7 +892,7 @@ function initAddco() {
 function onPost(me) {
   var text = $('postInput').value.trim();
   var loc = $('postLocation').value.trim();
-  if (text.length < 10 || text.length > 1000) { alert('ข้อความต้องมี 10–1000 ตัวอักษร'); return; }
+  if (!text) { alert('กรุณาพิมพ์ข้อความก่อนโพสต์'); return; }
   if (loc.length > 80) { alert('สถานที่ยาวเกิน 80 ตัวอักษร'); return; }
 
   var now = Date.now();
@@ -962,7 +1051,11 @@ function renderPins() {
       del.disabled = true;
       del.title = 'ลบได้เฉพาะหมุดของตัวเอง';
     }
-    li.append(go, del);
+    var sev = SEVERITY.filter(function (s) { return s.v === p.severity; })[0] || SEVERITY[0];
+    var dot = el('span');
+    dot.title = sev.t;
+    dot.style.cssText = 'display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;background:' + sev.c + ';';
+    li.append(dot, go, del);
     ul.appendChild(li);
   });
 }
@@ -1014,6 +1107,7 @@ function initMap() {
       lat: r.lat,
       lng: r.lng,
       note: note,
+      severity: $('pinSeverity') ? $('pinSeverity').value : 'none',
       ts: Date.now()
     };
     pins.push(pin);
@@ -1024,6 +1118,18 @@ function initMap() {
     showMap(r.lat, r.lng);
     setStatus('ปักหมุดแล้ว: ' + name, true);
   });
+
+  // ระดับความรุนแรงของหมุด (สีบนรายการ PINED LIST)
+  var sevLabel = el('label', 'ระดับความรุนแรงของหมุด');
+  var sevSel = el('select');
+  sevSel.id = 'pinSeverity';
+  SEVERITY.forEach(function (s) {
+    var o = el('option', s.t);
+    o.value = s.v;
+    sevSel.appendChild(o);
+  });
+  sevLabel.appendChild(sevSel);
+  $('pinForm').querySelector('button[type="submit"]').before(sevLabel);
 
   renderPins();
 }
